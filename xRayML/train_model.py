@@ -49,7 +49,14 @@ train_dataset = PneumoniaDataset(root_dir='data/train', transform=transform)
 test_dataset = PneumoniaDataset(root_dir='data/test', transform=transform)
 val_dataset = PneumoniaDataset(root_dir='data/val', transform=transform)
 
+train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
+test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False)
+val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False)
 
 
 
+
+
+
+ 
 
