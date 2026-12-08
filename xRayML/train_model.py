@@ -83,13 +83,51 @@ for epoch in range(num_epochs):
         loss.backward()
         # Updates the model's parameters based on the calculated gradients.
         optimizer.step()
-
+        # Accumulates the loss for the current batch to keep track of the overall loss during training.
         running_loss += loss
 
-    print
+    print(f"Epoch {epoch + 1}/{num_epochs}, Loss: {running_loss / len(train_loader)}")
+
+    # Evaluate the model on the validation set
+    model.eval()
+    val_labels = []
+    val_preds = []
+
+    # Used so that the model does not update its parameters during evaluation, which saves memory and computation.
+    with torch.no_grad():
+        for images, labels in val_loader:
+            images = images.to(device)
+            labels = labels.to(device)
+
+            outputs = model(images)
+            _, preds = torch.max(outputs, 1)
+
+            val_labels.extend(labels.cpu().numpy())
+            val_preds.extend(preds.cpu().numpy())
+
+    val_accuracy = accuracy_score(val_labels, val_preds)
+    print(f"Validation Accuracy: {val_accuracy * 100:.2f}%")
+
+model.eval()
+test_labels = []
+test_preds = []
+
+with torch.no_grad():
+    for images, labels in test_loader:
+        images = images.to(device)
+        labels = labels.to(device)
+
+        outputs = model(images)
+        _, preds = torch.max(outputs, 1)
+
+        test_labels.extend(labels.cpu().numpy())
+        test_preds.extend(preds.cpu().numpy())
+
+test_accuracy = accuracy_score(test_labels, test_preds)
+print(f"Test Accuracy: {test_accuracy * 100:.2f}%")
 
 
-
+torch.save(model.state_dict(), 'pneumonia_model.pth')
 
 
 
